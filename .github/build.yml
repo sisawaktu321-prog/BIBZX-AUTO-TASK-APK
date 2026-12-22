@@ -1,0 +1,47 @@
+
+name: BIBZX AUTO TASK APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract ZIP
+        run: |
+          mkdir project
+          unzip -q BIBZX_AUTO_TASK_MVP_v1.zip -d project
+
+      - name: Find Gradle
+        run: |
+          FILE=$(find project -name gradlew -type f | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "Gradle wrapper tidak ditemukan"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          chmod +x "$FILE"
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BIBZX-AUTO-TASK-APK
+          path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
